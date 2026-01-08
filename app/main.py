@@ -272,15 +272,16 @@ def check_drift(threshold: float = 0.05):
             "features_drifted": sum(1 for r in results.values() if r["drift_detected"])
         }
 
-    except Exception:
+    except Exception as e:
         tb = traceback.format_exc()
         logger.error("drift_error", extra={
             "custom_dimensions": {
                 "event_type": "drift_error",
+                "error": str(e),
                 "traceback": tb
             }
         })
-        raise HTTPException(status_code=500, detail="Drift check failed")
+        raise HTTPException(status_code=500, detail=f"Drift check failed: {str(e)}")
 
 
 @app.post("/drift/alert")
